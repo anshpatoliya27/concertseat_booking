@@ -3,6 +3,7 @@ Django settings for Concert Seat Booking System.
 """
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -61,16 +62,26 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# PostgreSQL only — never fall back to SQLite because SQLite ignores select_for_update().
+# PostgreSQL via DATABASE_URL (Neon direct connection, sslmode=require)
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL environment variable is required.")
+
+_parsed_db = urlparse(DATABASE_URL)
+_db_query = parse_qs(_parsed_db.query)
+_sslmode = _db_query.get("sslmode", ["require"])[0] or "require"
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRES_DB", "concert_booking"),
-        "USER": os.getenv("POSTGRES_USER", "concert_user"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "concert_pass"),
-        "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
-        "PORT": os.getenv("POSTGRES_PORT", "5432"),
+        "NAME": _parsed_db.path.lstrip("/"),
+        "USER": unquote(_parsed_db.username or ""),
+        "PASSWORD": unquote(_parsed_db.password or ""),
+        "HOST": _parsed_db.hostname or "",
+        "PORT": str(_parsed_db.port or 5432),
+        "OPTIONS": {"sslmode": _sslmode},
         "ATOMIC_REQUESTS": False,
+        "CONN_MAX_AGE": 0,
     }
 }
 
