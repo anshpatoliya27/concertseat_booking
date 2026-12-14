@@ -82,7 +82,7 @@ export default function ConcertListPage() {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <span className="price-label">Seats left</span>
-                    <span style={{ fontWeight: 600, fontSize: "0.92rem", color: "#6ee7b7" }}>
+                    <span style={{ fontWeight: 600, fontSize: "0.92rem", color: "#15803d" }}>
                       {concert.available_seats_count} / {concert.total_seats_count}
                     </span>
                   </div>

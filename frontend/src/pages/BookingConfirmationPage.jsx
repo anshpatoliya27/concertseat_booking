@@ -85,7 +85,7 @@ export default function BookingConfirmationPage() {
                 justifyContent: "space-between",
                 padding: "10px 14px",
                 borderRadius: 8,
-                background: "rgba(255,255,255,0.04)",
+                background: "var(--bg-primary)",
                 border: "1px solid var(--border-subtle)",
               }}
             >
@@ -110,7 +110,7 @@ export default function BookingConfirmationPage() {
         >
           <div>
             <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>Payment Status</div>
-            <div style={{ fontWeight: 700, color: "#6ee7b7" }}>
+            <div style={{ fontWeight: 700, color: "#15803d" }}>
               {latestPayment?.status || "SUCCEEDED"}
             </div>
           </div>

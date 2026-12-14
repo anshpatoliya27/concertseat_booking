@@ -133,7 +133,7 @@ export default function MyBookingsPage() {
                           style={{
                             padding: "5px 10px",
                             borderRadius: 6,
-                            background: "rgba(255,255,255,0.06)",
+                            background: "var(--bg-primary)",
                             border: "1px solid var(--border-subtle)",
                           }}
                         >
