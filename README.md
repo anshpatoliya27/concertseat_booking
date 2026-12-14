@@ -44,6 +44,7 @@ PostgreSQL (Authoritative source of truth: SELECT ... FOR UPDATE + partial uniqu
 ```text
 tech_ahir/
 ├── README.md
+├── ARCHITECTURE.md                 # Detailed engineering & concurrency design doc
 ├── scripts/
 │   └── race_test.py                # 50-user concurrent race test against running server
 ├── backend/
@@ -115,10 +116,10 @@ cd ..
 python scripts/race_test.py
 ```
 
-#### Observed Verification Results (PostgreSQL 16 via Docker on port `5434`)
-- `manage.py test bookings.tests -v 2`: **9/9 tests passed** (`Ran 9 tests in 18.079s — OK`), including real 10-thread `TransactionTestCase` same-seat race, `BookingSeat.is_active` partial unique constraint, lazy + command-based expiry (`BOOKED` seats preserved), `410 Gone` on expired payment after commit, idempotent replay + `422` payload mismatch, max-6 seat validation, and signed session token verification.
+#### Observed Verification Results (PostgreSQL 16)
+- `manage.py test bookings.tests -v 2 --noinput`: **9/9 tests passed** (`Ran 9 tests in 15.326s — OK`), including real 10-thread `TransactionTestCase` same-seat race, `BookingSeat.is_active` partial unique constraint, lazy + command-based expiry (`BOOKED` seats preserved), `410 Gone` on expired payment after commit, idempotent replay + `422` payload mismatch, max-6 seat validation, and signed session token verification.
 - `python scripts/race_test.py` (50 concurrent users against running Django + PostgreSQL): **`{409: 49, 201: 1}` — PASS** (1 winner, 49 conflicts, 0 server errors).
-- `frontend` production build (`npm run build`): **Passed** (`dist/` built in `1.95s`).
+- `frontend` production build (`npm run build`): **Passed** (`dist/` built in `3.36s`), with clean flat app UI.
 
 ## Known Limitations
 - **Neon `DATABASE_URL` not yet executed in this environment**: After switching `settings.py` to read `DATABASE_URL` (`sslmode=require`) and removing `docker-compose.yml`, `DATABASE_URL` was not present in `backend/.env` during the final audit run, so `migrate`, `seed_concerts`, and `bookings.tests` have not yet been re-executed against Neon specifically (all 9 tests and `scripts/race_test.py` passed previously on PostgreSQL 16).
